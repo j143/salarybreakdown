@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SalaryInHand.in | Honest Indian Tax Tool</title>
+    <style>
+        :root {
+            --primary: #0f172a;
+            --accent: #2563eb;
+            --accent-hover: #1d4ed8;
+            --success: #059669;
+            --warning: #d97706;
+            --danger: #dc2626;
+            --bg: #f8fafc;
+            --card-bg: #ffffff;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+            --radius: 12px;
+            --shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+        }
+
+        * { box-sizing: border-box; -webkit-font-smoothing: antialiased; }
+
+        body {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            background-color: var(--bg);
+            color: var(--text-main);
+            margin: 0;
+            line-height: 1.6;
+        }
+
+        /* --- Header & Layout --- */
+        .disclaimer-banner {
+            background: #fef9c3;
+            color: #854d0e;
+            text-align: center;
+            padding: 10px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            border-bottom: 1px solid #fde047;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .navbar {
+            background: var(--primary);
+            color: white;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .navbar h1 { font-size: 1.2rem; margin: 0; font-weight: 800; letter-spacing: -0.02em; }
+
+        .app-container {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 1.5rem;
+            display: grid;
+            grid-template-columns: 400px 1fr;
+            gap: 2rem;
+            align-items: start;
+        }
+
+        @media (max-width: 950px) {
+            .app-container { grid-template-columns: 1fr; margin: 1rem auto; }
+        }
+
+        /* --- Sidebar & Inputs --- */
+        .sidebar { display: flex; flex-direction: column; gap: 1.5rem; }
+
+        .card {
+            background: var(--card-bg);
+            padding: 1.5rem;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border);
+        }
+
+        .card h2 {
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-muted);
+            margin: 0 0 1.25rem 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .form-section {
+            margin-bottom: 2rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid #f1f5f9;
+        }
+
+        .form-section:last-child { border: none; }
+
+        .form-group { margin-bottom: 1.25rem; }
+        label { display: block; font-size: 0.8rem; font-weight: 600; margin-bottom: 0.5rem; color: var(--text-main); }
+        
+        input, select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            transition: all 0.2s;
+        }
+
+        input:focus { outline: none; border-color: var(--accent); ring: 2px solid #bfdbfe; }
+
+        .input-hint { font-size: 0.7rem; color: var(--text-muted); margin-top: 4px; display: block; }
+
+        /* --- Main Content & Results --- */
+        .main-content { display: flex; flex-direction: column; gap: 1.5rem; }
+
+        .hero-stats {
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            color: white;
+            padding: 2.5rem;
+            border-radius: var(--radius);
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+        }
+
+        .hero-stats .label { font-size: 0.8rem; text-transform: uppercase; opacity: 0.7; letter-spacing: 0.05em; margin-bottom: 0.5rem; }
+        .hero-stats .value { font-size: 2.5rem; font-weight: 800; line-height: 1; }
+        .hero-stats .delta { color: #4ade80; font-weight: 700; display: block; margin-top: 0.5rem; }
+
+        .comparison-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+        }
+
+        @media (max-width: 600px) { .comparison-grid { grid-template-columns: 1fr; } }
+
+        .regime-card {
+            padding: 1.5rem;
+            border: 2px solid transparent;
+            transition: all 0.3s ease;
+        }
+
+        .regime-card.best { border-color: var(--success); background: #f0fdf4; }
+        .regime-card .rec-badge {
+            background: var(--success); color: white; padding: 4px 12px;
+            border-radius: 99px; font-size: 0.7rem; font-weight: 800;
+            display: inline-block; margin-bottom: 1rem;
+        }
+
+        .data-row { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px dotted var(--border); font-size: 0.9rem; }
+        .data-row:last-child { border: none; font-weight: 700; color: var(--accent); margin-top: 0.5rem; font-size: 1.1rem; }
+
+        /* --- Brutal Truths Section --- */
+        .truth-card {
+            background: #fff1f2;
+            border: 1px solid #fecdd3;
+            padding: 1.5rem;
+            border-radius: var(--radius);
+        }
+
+        .truth-card h3 { color: var(--danger); font-size: 1rem; margin: 0 0 1rem 0; display: flex; align-items: center; gap: 8px; }
+        .truth-list { margin: 0; padding-left: 1.5rem; font-size: 0.85rem; color: #9f1239; line-height: 1.8; }
+
+        /* --- Utility --- */
+        .btn-group { display: flex; gap: 10px; margin-top: 1rem; }
+        .share-btn {
+            background: #f1f5f9; border: 1px solid #e2e8f0; padding: 10px;
+            border-radius: 8px; font-size: 0.8rem; cursor: pointer;
+            color: var(--text-muted); flex: 1; font-weight: 600;
+        }
+        .share-btn:hover { background: #e2e8f0; }
+
+        .hidden { display: none; }
+        
+        /* Tooltip */
+        .info-icon { display: inline-block; width: 14px; height: 14px; background: #e2e8f0; border-radius: 50%; text-align: center; font-size: 10px; line-height: 14px; cursor: help; margin-left: 4px; }
+    </style>
+</head>
+<body>
+
+<div class="disclaimer-banner">
+    FY 2025-26 UPDATED: New ₹12L Rebate & ₹75k Std. Deduction Included.
+</div>
+
+<div class="navbar">
+    <h1>SalaryInHand.in</h1>
+    <div style="font-size: 0.75rem; opacity: 0.8;">Built for Engineers & Remote Workers</div>
+</div>
+
+<div class="app-container">
+    <!-- INPUTS -->
+    <div class="sidebar">
+        <div class="card">
+            <h2>Scenario Settings</h2>
+            
+            <div class="form-section">
+                <div class="form-group">
+                    <label>Taxpayer Profile</label>
+                    <select id="profile" onchange="toggleProfileInputs()">
+                        <option value="salaried">Salaried Engineer (Standard)</option>
+                        <option value="professional">Remote Consultant (US/Contract)</option>
+                        <option value="senior">Senior Citizen (60+)</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Annual Gross CTC</label>
+                    <input type="number" id="ctc" value="2400000" oninput="runEngine()">
+                    <span class="input-hint">Base + Bonus + ESOPs + Allowances</span>
+                </div>
+            </div>
+
+            <!-- Salaried Specifics -->
+            <div id="salaried-inputs">
+                <div class="form-section">
+                    <h3>Salary Components</h3>
+                    <div class="form-group">
+                        <label>Annual Basic Pay</label>
+                        <input type="number" id="basic" value="1000000" oninput="runEngine()">
+                        <span class="input-hint">Used for HRA & EPF calculation</span>
+                    </div>
+                    <div class="form-group">
+                        <label>Monthly Rent Paid</label>
+                        <input type="number" id="rent" value="35000" oninput="runEngine()">
+                    </div>
+                    <div class="form-group">
+                        <label>City Type</label>
+                        <select id="cityType" onchange="runEngine()">
+                            <option value="metro">Metro (Delhi, Mumbai, Kol, Chn)</option>
+                            <option value="non-metro">Non-Metro / Others</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <h3>Deductions (Old Regime Only)</h3>
+                    <div class="form-group">
+                        <label>Section 80C (EPF, ELSS, PPF)</label>
+                        <input type="number" id="ded80c" value="150000" max="150000" oninput="runEngine()">
+                    </div>
+                    <div class="form-group">
+                        <label>NPS (80CCD 1B) <span class="info-icon" title="Extra 50k for NPS">?</span></label>
+                        <input type="number" id="dedNps" value="50000" max="50000" oninput="runEngine()">
+                    </div>
+                    <div class="form-group">
+                        <label>Home Loan Interest (Sec 24)</label>
+                        <input type="number" id="homeLoan" value="0" oninput="runEngine()">
+                    </div>
+                    <div class="form-group">
+                        <label>Health Insurance (80D)</label>
+                        <input type="number" id="ded80d" value="25000" oninput="runEngine()">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Professional Specifics -->
+            <div id="professional-inputs" class="hidden">
+                <div class="form-section">
+                    <h3>44ADA Presumptive Income</h3>
+                    <div class="form-group">
+                        <label>Presumed Expense Ratio</label>
+                        <select id="expenseRatio" onchange="runEngine()">
+                            <option value="50">50% (Standard Legal Cap)</option>
+                            <option value="40">40% (Aggressive)</option>
+                        </select>
+                        <span class="input-hint">Govt assumes 50% of receipts are your profit.</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="btn-group">
+                <button class="share-btn" onclick="copyShareUrl()">Copy Link</button>
+                <button class="share-btn" onclick="window.print()">Print PDF</button>
+            </div>
+        </div>
+
+        <div class="truth-card">
+            <h3>⚠️ Brutal Truths</h3>
+            <ul class="truth-list" id="truth-container">
+                <!-- Dynamic Truths go here -->
+            </ul>
+        </div>
+    </div>
+
+    <!-- RESULTS -->
+    <div class="main-content">
+        <div class="hero-stats">
+            <div>
+                <div class="label">Best Take-Home (Monthly)</div>
+                <div class="value" id="hero-inhand">₹0</div>
+                <div class="delta" id="hero-delta">Saving ₹0/mo</div>
+            </div>
+            <div style="text-align: right;">
+                <div class="label">Recommended Regime</div>
+                <div class="value" style="color: #4ade80;" id="hero-regime">---</div>
+                <div style="font-size: 0.75rem; opacity: 0.6; margin-top: 0.5rem;">FY 2025-26 Projection</div>
+            </div>
+        </div>
+
+        <div class="comparison-grid">
+            <!-- NEW REGIME CARD -->
+            <div class="card regime-card" id="new-regime-card">
+                <div id="new-rec" class="rec-badge hidden">RECOMMENDED</div>
+                <h2>New Regime (Default)</h2>
+                <div class="data-row"><span>Gross Total</span><span id="new-gross">₹0</span></div>
+                <div class="data-row"><span>Std. Deduction</span><span id="new-sd">- ₹75,000</span></div>
+                <div class="data-row"><span>Taxable Income</span><span id="new-taxable">₹0</span></div>
+                <div class="data-row"><span>Annual Tax (Incl Cess)</span><span id="new-tax">₹0</span></div>
+                <div class="data-row"><span>Monthly In-Hand</span><span id="new-monthly">₹0</span></div>
+            </div>
+
+            <!-- OLD REGIME CARD -->
+            <div class="card regime-card" id="old-regime-card">
+                <div id="old-rec" class="rec-badge hidden">RECOMMENDED</div>
+                <h2>Old Regime</h2>
+                <div class="data-row"><span>Gross Total</span><span id="old-gross">₹0</span></div>
+                <div class="data-row"><span>Total Exemptions</span><span id="old-exempt">₹0</span></div>
+                <div class="data-row"><span>Taxable Income</span><span id="old-taxable">₹0</span></div>
+                <div class="data-row"><span>Annual Tax (Incl Cess)</span><span id="old-tax">₹0</span></div>
+                <div class="data-row"><span>Monthly In-Hand</span><span id="old-monthly">₹0</span></div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>Analysis Breakdown</h2>
+            <div id="logic-explanation" style="font-size: 0.9rem; color: var(--text-muted);">
+                Analyzing your salary structure...
+            </div>
+        </div>
+
+        <div style="text-align: center; color: var(--text-muted); font-size: 0.75rem;">
+            Tax Laws are subject to change. Consult a Chartered Accountant for final filing.<br>
+            SalaryInHand.in &copy; 2026
+        </div>
+    </div>
+</div>
+
+<script>
+/**
+ * STEP 9: The Decoupled Tax Engine
+ * Returns standardized JSON for cross-platform readiness
+ */
+const TaxEngine = {
+    calculate: (inputs) => {
+        const { ctc, profile, config } = inputs;
+        const isProfessional = profile === 'professional';
+        const isSenior = profile === 'senior';
+
+        // 1. New Regime Calculation (FY 25-26)
+        const newSD = isProfessional ? 0 : 75000;
+        const newTaxable = Math.max(0, ctc - newSD);
+        const newTax = TaxEngine.getNewRegimeTax(newTaxable);
+
+        // 2. Old Regime Calculation
+        let oldExemptions = 0;
+        if (isProfessional) {
+            oldExemptions = ctc * (config.expenseRatio / 100); 
+        } else {
+            const basic = config.annualBasic;
+            const rent = config.annualRent;
+            // HRA Calculation: Min of (Actual HRA, Rent-10%Basic, 50/40% of Basic)
+            const hraActual = basic * 0.4; // Assumed 40% component
+            const hraCityPct = config.cityType === 'metro' ? 0.5 : 0.4;
+            const hraExemption = Math.max(0, Math.min(hraActual, rent - (basic * 0.1), basic * hraCityPct));
+            
+            oldExemptions = hraExemption + 
+                            Math.min(150000, config.ded80c) + 
+                            Math.min(50000, config.dedNps) + 
+                            config.homeLoan + 
+                            config.ded80d + 
+                            50000; // Std Ded in Old
+        }
+        
+        const oldTaxable = Math.max(0, ctc - oldExemptions);
+        const oldTax = TaxEngine.getOldRegimeTax(oldTaxable, isSenior);
+
+        // Deductions (Statutory - Fixed Estimates)
+        const pt = isProfessional ? 0 : 2400;
+        const epf = isProfessional ? 0 : Math.min(config.annualBasic, 180000) * 0.12;
+
+        const results = {
+            new: {
+                taxable: newTaxable,
+                tax: newTax,
+                monthly: (ctc - newTax - pt - epf) / 12,
+                sd: newSD
+            },
+            old: {
+                taxable: oldTaxable,
+                tax: oldTax,
+                monthly: (ctc - oldTax - pt - epf) / 12,
+                exemptions: oldExemptions
+            },
+            summary: {
+                recommended: newTax < oldTax ? 'new' : 'old',
+                monthlyDelta: Math.abs((newTax - oldTax) / 12)
+            }
+        };
+
+        return results;
+    },
+
+    getNewRegimeTax: (income) => {
+        if (income <= 1200000) return 0; // Rebate 87A for FY 25-26
+        
+        let tax = 0;
+        // Slab steps of 4L
+        const slabs = [
+            [400000, 0],
+            [800000, 0.05],
+            [1200000, 0.10],
+            [1600000, 0.15],
+            [2000000, 0.20],
+            [2400000, 0.25],
+            [Infinity, 0.30]
+        ];
+
+        let prev = 0;
+        for (const [limit, rate] of slabs) {
+            if (income > prev) {
+                tax += (Math.min(income, limit) - prev) * rate;
+                prev = limit;
+            } else break;
+        }
+        return tax * 1.04; // Cess 4%
+    },
+
+    getOldRegimeTax: (income, isSenior) => {
+        if (income <= 500000) return 0; // Rebate 87A
+        
+        let tax = 0;
+        const threshold = isSenior ? 300000 : 250000;
+        
+        if (income <= threshold) tax = 0;
+        else if (income <= 500000) tax = (income - threshold) * 0.05;
+        else if (income <= 1000000) tax = (isSenior ? 10000 : 12500) + (income - 500000) * 0.20;
+        else tax = (isSenior ? 110000 : 112500) + (income - 1000000) * 0.30;
+        
+        return tax * 1.04;
+    }
+};
+
+/**
+ * UI CONTROLLER
+ */
+function toggleProfileInputs() {
+    const prof = document.getElementById('profile').value;
+    document.getElementById('salaried-inputs').classList.toggle('hidden', prof === 'professional');
+    document.getElementById('professional-inputs').classList.toggle('hidden', prof !== 'professional');
+    runEngine();
+}
+
+function format(num) { return '₹' + Math.round(num).toLocaleString('en-IN'); }
+
+function runEngine() {
+    const ctc = parseFloat(document.getElementById('ctc').value) || 0;
+    const profile = document.getElementById('profile').value;
+    
+    const inputs = {
+        ctc,
+        profile,
+        config: {
+            annualBasic: parseFloat(document.getElementById('basic').value) || 0,
+            annualRent: (parseFloat(document.getElementById('rent').value) || 0) * 12,
+            cityType: document.getElementById('cityType').value,
+            ded80c: parseFloat(document.getElementById('ded80c').value) || 0,
+            dedNps: parseFloat(document.getElementById('dedNps').value) || 0,
+            homeLoan: parseFloat(document.getElementById('homeLoan').value) || 0,
+            ded80d: parseFloat(document.getElementById('ded80d').value) || 0,
+            expenseRatio: parseFloat(document.getElementById('expenseRatio').value) || 50
+        }
+    };
+
+    const res = TaxEngine.calculate(inputs);
+
+    // Update New Regime Card
+    document.getElementById('new-gross').innerText = format(ctc);
+    document.getElementById('new-taxable').innerText = format(res.new.taxable);
+    document.getElementById('new-tax').innerText = format(res.new.tax);
+    document.getElementById('new-monthly').innerText = format(res.new.monthly);
+    
+    // Update Old Regime Card
+    document.getElementById('old-gross').innerText = format(ctc);
+    document.getElementById('old-exempt').innerText = format(res.old.exemptions);
+    document.getElementById('old-taxable').innerText = format(res.old.taxable);
+    document.getElementById('old-tax').innerText = format(res.old.tax);
+    document.getElementById('old-monthly').innerText = format(res.old.monthly);
+
+    // Update Hero
+    const isNew = res.summary.recommended === 'new';
+    document.getElementById('hero-inhand').innerText = format(isNew ? res.new.monthly : res.old.monthly);
+    document.getElementById('hero-delta').innerText = `Saving ${format(res.summary.monthlyDelta)} /mo`;
+    document.getElementById('hero-regime').innerText = isNew ? "New Regime" : "Old Regime";
+
+    document.getElementById('new-regime-card').classList.toggle('best', isNew);
+    document.getElementById('old-regime-card').classList.toggle('best', !isNew);
+    document.getElementById('new-rec').classList.toggle('hidden', !isNew);
+    document.getElementById('old-rec').classList.toggle('hidden', isNew);
+
+    // Analysis Logic
+    let analysis = "";
+    if (isNew) {
+        analysis = `The New Regime is better for you by ${format(res.summary.monthlyDelta * 12)} per year. This is primarily because the New Regime slabs are significantly lower, and your Old Regime deductions (80C, HRA, etc.) don't save enough to bridge the gap.`;
+    } else {
+        analysis = `The Old Regime is your winner! Your deductions total ${format(res.old.exemptions)}, which reduces your taxable income enough to beat the lower slabs of the New Regime.`;
+    }
+    document.getElementById('logic-explanation').innerText = analysis;
+
+    updateTruths(inputs, res);
+}
+
+function updateTruths(inputs, res) {
+    const container = document.getElementById('truth-container');
+    const truths = [];
+
+    if (inputs.ctc <= 1275000) {
+        truths.push("<strong>Zero Tax Trap:</strong> Since your taxable income is under ₹12.75L (after standard deduction), your tax is ₹0 in the New Regime. Don't waste money on ELSS just for tax!");
+    }
+    
+    if (inputs.profile === 'salaried' && inputs.config.annualRent > (inputs.config.annualBasic * 0.5)) {
+        truths.push("<strong>HRA Inefficiency:</strong> Your rent is very high compared to your basic. The 10% basic rule is eating into your HRA exemption.");
+    }
+
+    if (inputs.ctc > 5000000) {
+        truths.push("<strong>Surcharge Alert:</strong> At 50L+ CTC, surcharge kicks in. The New Regime has lower surcharge caps (25% max vs 37% in Old).");
+    }
+
+    if (inputs.profile === 'professional') {
+        truths.push("<strong>44ADA Bonus:</strong> As a contractor, you pay ₹0 EPF and PT. Your 'In-Hand' is almost your entire income after tax.");
+    }
+
+    container.innerHTML = truths.map(t => `<li>${t}</li>`).join('');
+}
+
+function copyShareUrl() {
+    const params = new URLSearchParams({
+        ctc: document.getElementById('ctc').value,
+        profile: document.getElementById('profile').value,
+        basic: document.getElementById('basic').value,
+        rent: document.getElementById('rent').value
+    });
+    const url = window.location.origin + window.location.pathname + '?' + params.toString();
+    navigator.clipboard.writeText(url);
+    alert("Scenario link copied to clipboard!");
+}
+
+// URL Persistence (Step 7)
+window.onload = () => {
+    const p = new URLSearchParams(window.location.search);
+    if(p.has('ctc')) document.getElementById('ctc').value = p.get('ctc');
+    if(p.has('profile')) document.getElementById('profile').value = p.get('profile');
+    if(p.has('basic')) document.getElementById('basic').value = p.get('basic');
+    if(p.has('rent')) document.getElementById('rent').value = p.get('rent');
+    toggleProfileInputs();
+};
+</script>
+
+</body>
+</html>
